@@ -1,4 +1,4 @@
-# ty: ignore[invalid-assignment]
+# ty: ignore[invalid-assignment,incompatible-attribute-override]
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Self, cast
 
 import aiocache
 import edgy
+from lilya.datastructures import invertedset
 from monkay import load
 from pydantic import AfterValidator
 from sqlalchemy import bindparam, sql
@@ -46,7 +47,7 @@ class WafRuleRatelimit(MaybeManaged, ActivatableWithNote):  # type: ignore
     key: str = edgy.TextField()
     rate: str = edgy.CharField(max_length=20)
     decorate_name: str = edgy.CharField(max_length=50, default="")
-    matching_groups: str = edgy.CharField(max_length=100, default="*")
+    matching_groups: str = edgy.CharField(max_length=100, default="*", regex=r"^(?:!?[^!*]+)|\*$")
     block: bool = edgy.BooleanField(default=False)
     wait: bool = edgy.BooleanField(default=False)
     replace: bool = edgy.BooleanField(default=False)
@@ -55,6 +56,8 @@ class WafRuleRatelimit(MaybeManaged, ActivatableWithNote):  # type: ignore
     def groups(self) -> frozenset[str]:
         if "*" in self.matching_groups:
             return ALL
+        if self.matching_groups.startswith("!"):
+            return invertedset(self.matching_groups.split(","))
         return frozenset(self.matching_groups.split(","))
 
 
@@ -90,7 +93,7 @@ class WafRule(ActivatableWithNote):
     position: int | None = edgy.SmallIntegerField(unique=True, null=True, default=None)
     stop: bool = edgy.BooleanField(default=False)
     http_methods: str = edgy.CharField(
-        max_length=100, title="methods", default="*", regex=r"^(?:(?:[A-Z]+,)*[A-Z]+)|\*$"
+        max_length=100, title="methods", default="*", regex=r"^(?:!?(?:[A-Z]+,)*[A-Z]+)|\*$"
     )
     ratelimit_cache: str = edgy.CharField(max_length=100, title="cache")
 
@@ -107,6 +110,8 @@ class WafRule(ActivatableWithNote):
     def methods(self) -> frozenset[str]:
         if "*" in self.http_methods:
             return ALL
+        if self.http_methods.startswith("!"):
+            return invertedset(self.http_methods[1:].split(","))
         return frozenset(self.http_methods.split(","))
 
     @classmethod

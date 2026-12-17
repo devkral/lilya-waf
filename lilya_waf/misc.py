@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeVar, cast, overload
 
+from lilya.datastructures import invertedset
 from lilya.exceptions import PermissionDenied
 from lilya.requests import Connection
 
@@ -24,7 +25,6 @@ SCOPE_NAME = "real-clientip"
 
 __all__ = [
     "Action",
-    "invertedset",
     "ALL",
     "SAFE",
     "UNSAFE",
@@ -171,15 +171,6 @@ class RatelimitResult:
             obj=obj, name=name, replace=replace, wait=wait, block=block
         )
         return obj
-
-
-class invertedset(frozenset):
-    """
-    Inverts a collection
-    """
-
-    def __contains__(self, item: Any) -> bool:
-        return not super().__contains__(item)
 
 
 ALL: Final = invertedset()

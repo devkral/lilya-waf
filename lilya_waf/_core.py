@@ -277,7 +277,7 @@ async def _get_ratelimit(
     """
     Get ratelimit information.
     """
-    epoch = kwargs.get("epoch")
+    epoch = kwargs["epoch"]
     connection = kwargs["connection"]
     key = kwargs["key"]
     rate = kwargs["rate"]
@@ -510,7 +510,7 @@ async def apply_ratelimits(
             methods=methods,
             empty_to=kwargs.get("empty_to", b""),
             hash_context=hash_context,
-            epoch=kwargs.get("epoch"),
+            epoch=kwargs["epoch"],
             prefix=kwargs.get("prefix", "waf:"),
             cache=kwargs["cache"],
             key=kwargs["key"],

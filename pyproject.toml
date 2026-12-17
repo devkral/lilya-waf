@@ -29,6 +29,7 @@ dependencies = [
 [project.optional-dependencies]
 db = ["edgy>=0.37.0"]
 admin = ["jinja2", "itsdangerous"]
+cli = ["textual"]
 
 
 [project.urls]
@@ -41,8 +42,8 @@ path = "lilya_waf/__init__.py"
 
 
 [tool.hatch.envs.default]
-features = ["db", "admin"]
-extra-dependencies = ["ruff", "uvicorn", "aiosqlite", "pytest"]
+features = ["db", "admin", "cli"]
+extra-dependencies = ["ruff", "aiosqlite", "pytest", "palfrey", "sayer", "rich_toolkit", "textual-dev", "ty", "ipython"]
 
 [tool.hatch.envs.hatch-test]
 features = ["db", "admin"]

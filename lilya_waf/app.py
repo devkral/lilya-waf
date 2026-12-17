@@ -1,6 +1,6 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from .middleware import management, migrations_path
+from .middleware import asgi_wrap, management
 
 if TYPE_CHECKING:
     from lilya.types import ASGIApp
@@ -8,19 +8,21 @@ if TYPE_CHECKING:
 
 def for_migrations() -> ASGIApp:
     import edgy
+    from lilya.apps import Include, Lilya
 
+    app = management()
+    routes = [
+        Include(
+            "",
+            app=app,
+        ),
+    ]
+    app = Lilya(routes=routes)
+    decorator = asgi_wrap(db="sqlite:///test_db.sqlite3")
+    app = decorator(app)
     if not edgy.monkay.instance:
-        from lilya_waf.edgy import models as lilya_waf_models
-
-        registry = edgy.Registry("sqlite:///test_db.sqlite3")
-        lilya_waf_models.WafRule.copy_edgy_model().add_to_registry(registry)
-        lilya_waf_models.WafRuleNetwork.copy_edgy_model().add_to_registry(registry)
-        lilya_waf_models.WafRulePath.copy_edgy_model().add_to_registry(registry)
-        lilya_waf_models.WafRuleRatelimit.copy_edgy_model().add_to_registry(registry)
-        app = management(registry=registry)
-        edgy.monkay.set_instance(edgy.Instance(registry, app=app))
-        edgy.monkay.settings.migration_directory = migrations_path
+        edgy.monkay.set_instance(edgy.Instance(registry=cast(edgy.Registry, decorator.registry)))
     return app
 
 
-for_migrations()
+app = for_migrations()
